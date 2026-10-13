@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Reflection;
+using Diz.LanguageExtensions;
 using DoorBreach;
 using EFT;
 using EFT.InventoryLogic;
@@ -58,7 +59,7 @@ public class RemoveItemFromPlayerInventoryPatch: ModulePatch
 
         Plugin.Logger.LogInfo($"Removing C4 with ID: {foundItem.Id} from player inventory.");
 
-        GStruct153 discardResult = InteractionsHandlerClass.Discard(foundItem, inventoryController, true);
+        OperationResult discardResult = ItemManipulator.Discard(foundItem, inventoryController, true);
 
         if (discardResult.Failed)
         {

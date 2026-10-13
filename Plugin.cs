@@ -3,12 +3,13 @@ using System.Threading.Tasks;
 using DoorBreach.Patches;
 using BepInEx;
 using DoorBreach.Models;
+using EFT.Communications;
 using Newtonsoft.Json;
 using SPT.Common.Http;
 
 namespace DoorBreach
 {
-    [BepInPlugin("com.dvize.BackdoorBandit", "dvize.BackdoorBandit", "2.0.1")]
+    [BepInPlugin("com.dvize.BackdoorBandit", "dvize.BackdoorBandit", "2.0.4")]
     public class DoorBreachPlugin : BaseUnityPlugin
     {
         public static bool PlebMode;
@@ -76,7 +77,7 @@ namespace DoorBreach
             }
             catch (Exception ex)
             {
-                NotificationManagerClass.DisplayWarningNotification("Failed to load Backdoor Bandit server config - check the server");
+                NotificationManager.DisplayWarningNotification("Failed to load Backdoor Bandit server config - check the server");
                 
                 return null;
             }

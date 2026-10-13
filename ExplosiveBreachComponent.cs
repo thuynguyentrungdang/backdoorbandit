@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Logging;
 using Comfort.Common;
+using Diz.LanguageExtensions;
 using EFT;
 using EFT.Interactive;
 using EFT.InventoryLogic;
@@ -11,6 +12,7 @@ using Systems.Effects;
 using UnityEngine;
 using UnityEngine.Networking;
 using DoorBreach.Patches;
+using EFT.Ballistics;
 
 namespace DoorBreach;
 
@@ -125,7 +127,7 @@ public class ExplosiveBreachComponent : MonoBehaviour
     }
     private static void TryPlaceC4OnDoor(Door door, Player player)
     {
-        ItemFactoryClass itemFactory = Singleton<ItemFactoryClass>.Instance;
+        ItemFactory itemFactory = Singleton<ItemFactory>.Instance;
         Item c4Item = itemFactory.CreateItem(MongoID.Generate(), C4ExplosiveId, null);
 
         Transform lockTransform = door.transform.Find("Lock");
@@ -221,7 +223,7 @@ public class ExplosiveBreachComponent : MonoBehaviour
 
         DoorBreachComponent.Logger.LogInfo($"Removing C4 with ID: {foundItem?.Id} from player inventory.");
 
-        GStruct153 discardResult = InteractionsHandlerClass.Discard(foundItem, inventoryController, true);
+        OperationResult discardResult = ItemManipulator.Discard(foundItem, inventoryController, true);
 
         if (discardResult.Failed)
         {
@@ -360,7 +362,7 @@ public class ExplosiveBreachComponent : MonoBehaviour
                 float damageMultiplier = Mathf.Clamp01(1 - distance / explosionRadius);
                 float damageAmount = baseDamage * damageMultiplier;
 
-                DamageInfoStruct damageInfo = new DamageInfoStruct
+                DamageInfo damageInfo = new DamageInfo
                 {
                     DamageType = EDamageType.Explosion,
                     Damage = damageAmount,

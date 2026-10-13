@@ -11,7 +11,7 @@ namespace DoorBreach
 {
     internal static class DamageUtility
     {
-        internal static void CheckWeaponAndAmmo(DamageInfoStruct damageInfo, ref bool validDamage, List<string> validWeapons, Func<AmmoTemplate, bool> isRoundValid, Func<DamageInfoStruct, bool> isValidLockHit)
+        internal static void CheckWeaponAndAmmo(DamageInfo damageInfo, ref bool validDamage, List<string> validWeapons, Func<AmmoTemplate, bool> isRoundValid, Func<DamageInfo, bool> isValidLockHit)
         {
             MaterialType material = damageInfo.HittedBallisticCollider.TypeOfMaterial;
             MongoID weaponID = damageInfo.Weapon.TemplateId;
@@ -38,7 +38,7 @@ namespace DoorBreach
                 return;
             }
 
-            AmmoTemplate bulletTemplate = Singleton<ItemFactoryClass>.Instance.ItemTemplates[damageInfo.SourceId] as AmmoTemplate;
+            AmmoTemplate bulletTemplate = Singleton<ItemFactory>.Instance.ItemTemplates[damageInfo.SourceId] as AmmoTemplate;
 
             if (bulletTemplate == null)
                 return;
@@ -96,7 +96,7 @@ namespace DoorBreach
         {
             return DoorBreachComponent.ValidRounds.Contains(ammo._id);
         }
-        internal static void CheckDoorWeaponAndAmmo(DamageInfoStruct damageInfo, ref bool validDamage)
+        internal static void CheckDoorWeaponAndAmmo(DamageInfo damageInfo, ref bool validDamage)
         {
             CheckWeaponAndAmmo(damageInfo, ref validDamage, DoorBreachComponent.ApplicableWeapons,
                ammo => IsHEGrenade(ammo) || 
@@ -105,7 +105,7 @@ namespace DoorBreach
                                    IsValidRound(ammo), IsValidDoorLockHit);
         }
 
-        internal static void CheckCarWeaponAndAmmo(DamageInfoStruct damageInfo, ref bool validDamage)
+        internal static void CheckCarWeaponAndAmmo(DamageInfo damageInfo, ref bool validDamage)
         {
             CheckWeaponAndAmmo(damageInfo, ref validDamage, DoorBreachComponent.ApplicableWeapons,
                 ammo => IsHEGrenade(ammo) || 
@@ -114,7 +114,7 @@ namespace DoorBreach
                                     IsValidRound(ammo), IsValidCarTrunkLockHit);
         }
 
-        internal static void CheckLootableContainerWeaponAndAmmo(DamageInfoStruct damageInfo, ref bool validDamage)
+        internal static void CheckLootableContainerWeaponAndAmmo(DamageInfo damageInfo, ref bool validDamage)
         {
             CheckWeaponAndAmmo(damageInfo, ref validDamage, DoorBreachComponent.ApplicableWeapons,
                 ammo => IsHEGrenade(ammo) || 
@@ -143,13 +143,13 @@ namespace DoorBreach
 
             return bulletTemplate._id == "660249a0712c1005a4a3ab41";
         }
-        internal static bool IsShotgun(DamageInfoStruct damageInfo)
+        internal static bool IsShotgun(DamageInfo damageInfo)
         {
             //check if weapon is a shotgun
 
             return (damageInfo.Weapon as Weapon)?.WeapClass == "shotgun";
         }
-        internal static bool IsValidDoorLockHit(DamageInfoStruct damageInfo)
+        internal static bool IsValidDoorLockHit(DamageInfo damageInfo)
         {
             //check if door handle area was hit
             Collider col = damageInfo.HitCollider;
@@ -168,7 +168,7 @@ namespace DoorBreach
 
         }
 
-        internal static bool IsValidCarTrunkLockHit(DamageInfoStruct damageInfo)
+        internal static bool IsValidCarTrunkLockHit(DamageInfo damageInfo)
         {
             //check if door handle area was hit
             Collider col = damageInfo.HitCollider;
@@ -190,7 +190,7 @@ namespace DoorBreach
 
         }
 
-        internal static bool IsValidContainerLockHit(DamageInfoStruct damageInfo)
+        internal static bool IsValidContainerLockHit(DamageInfo damageInfo)
         {
             //check if door handle area was hit
             Collider col = damageInfo.HitCollider;

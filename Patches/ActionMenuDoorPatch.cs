@@ -3,24 +3,25 @@ using SPT.Reflection.Patching;
 using EFT;
 using EFT.Interactive;
 using DoorBreach.Fika;
+using EFT.UI;
 
 namespace DoorBreach.Patches
 {
     internal class ActionMenuDoorPatch : ModulePatch
     {
 
-        protected override MethodBase GetTargetMethod() => typeof(GetActionsClass).GetMethod(nameof(GetActionsClass.smethod_14));
+        protected override MethodBase GetTargetMethod() => typeof(InteractionContextHelper).GetMethod(nameof(InteractionContextHelper.GetAvailableActions));
 
 
         [PatchPostfix]
-        public static void Postfix(ref ActionsReturnClass __result, GamePlayerOwner owner, Door door)
+        public static void Postfix(ref AvailableInteractionState __result, GamePlayerOwner owner, Door door)
         {
             if (__result == null || 
                 __result.Actions == null) 
                 return;
 
             // Add new action to exisitng actions
-            ActionsTypesClass breachC4 = new ActionsTypesClass
+            InteractionAction breachC4 = new InteractionAction
             {
                 Name = "Plant Explosive",
                 Action = () =>

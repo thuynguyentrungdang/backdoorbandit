@@ -8,7 +8,7 @@ using HarmonyLib;
 
 namespace DoorBreachFika;
 
-[BepInPlugin("com.dvize.backdoorbanditfika", "BackdoorBanditFika", "1.0.0")]
+[BepInPlugin("com.dvize.backdoorbanditfika", "BackdoorBanditFika", "1.0.4")]
 public class Plugin: BaseUnityPlugin
 {
     public static ManualLogSource Logger

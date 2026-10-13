@@ -32,7 +32,7 @@ internal class ApplyHit : ModulePatch
 
 
     [PatchPostfix]
-    public static void PatchPostFix(DamageInfoStruct damageInfo)
+    public static void PatchPostFix(DamageInfo damageInfo)
     {
         //try catch for random things applying damage that we don't want
         try
@@ -48,7 +48,7 @@ internal class ApplyHit : ModulePatch
         }
     }
 
-    private static bool ShouldApplyDamage(DamageInfoStruct damageInfo)
+    private static bool ShouldApplyDamage(DamageInfo damageInfo)
     {
 
         return damageInfo.Player != null
@@ -58,7 +58,7 @@ internal class ApplyHit : ModulePatch
                && damageInfo.DamageType != EDamageType.Explosion;
     }
 
-    private static void HandleDamageForEntity(DamageInfoStruct damageInfo)
+    private static void HandleDamageForEntity(DamageInfo damageInfo)
     {
         BallisticCollider collider = damageInfo.HittedBallisticCollider;
         if (collider == null) return; // Unity null-safe check
@@ -83,7 +83,7 @@ internal class ApplyHit : ModulePatch
 
     #region DamageApplication
 
-    private static void HandleCarTrunkDamage(DamageInfoStruct damageInfo, BallisticCollider collider,
+    private static void HandleCarTrunkDamage(DamageInfo damageInfo, BallisticCollider collider,
         ref bool validDamage)
     {
         if (!DoorBreachPlugin.PlebMode && 
@@ -100,7 +100,7 @@ internal class ApplyHit : ModulePatch
         });
     }
 
-    private static void HandleLootableContainerDamage(DamageInfoStruct damageInfo, 
+    private static void HandleLootableContainerDamage(DamageInfo damageInfo, 
                                                     BallisticCollider collider, 
                                                     ref bool validDamage)
     {
@@ -118,7 +118,7 @@ internal class ApplyHit : ModulePatch
         });
     }
 
-    internal static void HandleDoorDamage(DamageInfoStruct damageInfo, 
+    internal static void HandleDoorDamage(DamageInfo damageInfo, 
                                         BallisticCollider collider, 
                                         ref bool validDamage)
     {
@@ -150,7 +150,7 @@ internal class ApplyHit : ModulePatch
 
     }
 
-    internal static void HandleDamage(DamageInfoStruct damageInfo, BallisticCollider collider, ref bool validDamage,
+    internal static void HandleDamage(DamageInfo damageInfo, BallisticCollider collider, ref bool validDamage,
         string entityName, Action<Hitpoints, GameObject> onHitpointsZero)
     {
         Hitpoints hitpoints = collider.GetComponentInParent<Hitpoints>();

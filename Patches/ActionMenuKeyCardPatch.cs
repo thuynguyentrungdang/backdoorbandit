@@ -5,22 +5,23 @@ using SPT.Reflection.Patching;
 using EFT;
 using EFT.Interactive;
 using DoorBreach.Fika;
+using EFT.UI;
 
 namespace DoorBreach.Patches
 {
     internal class ActionMenuKeyCardPatch : ModulePatch
     {
-        protected override MethodBase GetTargetMethod() => typeof(GetActionsClass).GetMethod(nameof(GetActionsClass.smethod_13));
+        protected override MethodBase GetTargetMethod() => typeof(InteractionContextHelper).GetMethod(nameof(InteractionContextHelper.GetAvailableActions));
 
 
         // Check if an action is already added. Hopefully door's action takes precedence
-        public static bool IsActionAdded(List<ActionsTypesClass> actions, string actionName)
+        public static bool IsActionAdded(List<InteractionAction> actions, string actionName)
         {
             return actions.Any(action => action.Name.ToLower() == actionName.ToLower());
         }
 
         [PatchPostfix]
-        public static void Postfix(ref ActionsReturnClass __result, GamePlayerOwner owner, Door door)
+        public static void Postfix(ref AvailableInteractionState __result, GamePlayerOwner owner, Door door)
         {
             if (__result == null ||
                 __result.Actions == null ||
@@ -28,7 +29,7 @@ namespace DoorBreach.Patches
                 return;
 
             // Add new action after existing actions
-            __result.Actions.Add(new ActionsTypesClass
+            __result.Actions.Add(new InteractionAction
             {
                 Name = "Plant Explosive",
                 Action = () =>
