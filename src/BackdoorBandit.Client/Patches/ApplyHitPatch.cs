@@ -31,9 +31,17 @@ internal class ApplyHit : ModulePatch
         typeof(BallisticCollider).GetMethod(nameof(BallisticCollider.ApplyHit));
 
 
+    private static bool _firstHitLogged;
+
     [PatchPostfix]
     public static void PatchPostFix(DamageInfo damageInfo)
     {
+        if (!_firstHitLogged)
+        {
+            _firstHitLogged = true;
+            Logger.LogInfo("BackdoorBandit: ApplyHit postfix active (first hit seen this session)");
+        }
+
         //try catch for random things applying damage that we don't want
         try
         {
@@ -51,11 +59,13 @@ internal class ApplyHit : ModulePatch
     private static bool ShouldApplyDamage(DamageInfo damageInfo)
     {
 
-        return damageInfo.Player != null
+        // Cheapest checks first: this runs on every ballistic hit in the raid.
+        return damageInfo.DamageType != EDamageType.Explosion
+               && damageInfo.Player != null
                && damageInfo.Player.iPlayer.IsYourPlayer
+               && damageInfo.HittedBallisticCollider != null
                && damageInfo.HittedBallisticCollider.HitType != EFT.NetworkPackets.EHitType.Lamp
-               && damageInfo.HittedBallisticCollider.HitType != EFT.NetworkPackets.EHitType.Window
-               && damageInfo.DamageType != EDamageType.Explosion;
+               && damageInfo.HittedBallisticCollider.HitType != EFT.NetworkPackets.EHitType.Window;
     }
 
     private static void HandleDamageForEntity(DamageInfo damageInfo)
@@ -63,18 +73,18 @@ internal class ApplyHit : ModulePatch
         BallisticCollider collider = damageInfo.HittedBallisticCollider;
         if (collider == null) return; // Unity null-safe check
 
+        // Only objects prepared by DoorBreachComponent carry Hitpoints; early-out before other lookups/logging
+        // so walls/floors/bodies cost one GetComponentInParent.
+        if (collider.GetComponentInParent<Hitpoints>() == null) return;
+
         bool validDamage = DoorBreachPlugin.PlebMode;
 
         bool isCarTrunk = collider.GetComponentInParent<Trunk>() != null;
         bool isLootableContainer = collider.GetComponentInParent<LootableContainer>() != null;
         bool isDoor = collider.GetComponentInParent<Door>() != null;
-        bool hasHitPoints = collider.GetComponentInParent<Hitpoints>() != null;
 
         Logger.LogDebug(
-            $"BackdoorBandit: isCarTrunk: {isCarTrunk}, isLootableContainer: {isLootableContainer}, isDoor: {isDoor}, hasHitPoints: {hasHitPoints}");
-        Logger.LogDebug($"BackdoorBandit: validDamage initialized to: {validDamage}");
-        Logger.LogDebug($"BackdoorBandit: hasHitPoints: {hasHitPoints}");
-        if (!hasHitPoints) return;
+            $"BackdoorBandit: isCarTrunk: {isCarTrunk}, isLootableContainer: {isLootableContainer}, isDoor: {isDoor}, validDamage initialized to: {validDamage}");
 
         if (isCarTrunk) HandleCarTrunkDamage(damageInfo, collider, ref validDamage);
         if (isLootableContainer) HandleLootableContainerDamage(damageInfo, collider, ref validDamage);
@@ -153,12 +163,12 @@ internal class ApplyHit : ModulePatch
     internal static void HandleDamage(DamageInfo damageInfo, BallisticCollider collider, ref bool validDamage,
         string entityName, Action<Hitpoints, GameObject> onHitpointsZero)
     {
-        Hitpoints hitpoints = collider.GetComponentInParent<Hitpoints>();
-
         if (!validDamage)
             return;
 
-        Logger.LogInfo($"BackdoorBandit: Applying Hit Damage {damageInfo.Damage} hitpoints to {entityName}");
+        Hitpoints hitpoints = collider.GetComponentInParent<Hitpoints>();
+
+        Logger.LogDebug($"BackdoorBandit: Applying Hit Damage {damageInfo.Damage} hitpoints to {entityName}");
         hitpoints.hitpoints -= damageInfo.Damage;
 
         onHitpointsZero?.Invoke(hitpoints, collider.gameObject);

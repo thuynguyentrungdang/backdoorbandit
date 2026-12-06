@@ -47,7 +47,12 @@ public class BackdoorBanditServer (
         var pathToMod = modHelper.GetAbsolutePathToModFolder(assembly);
         
         _modConfig = modHelper.GetJsonDataFromFile<ModConfig>(pathToMod, "config/config.json");
-        
+        if (_modConfig == null)
+        {
+            logger.Error("[BackdoorBanditServer] config/config.json is empty or null - clients will fail to load BackdoorBandit config and disable the mod");
+        }
+
+
         customStaticRouter.PassConfig(_modConfig);
         
         // Use WTT-CommonLib services

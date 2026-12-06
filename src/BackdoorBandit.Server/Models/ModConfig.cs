@@ -34,15 +34,18 @@ public class ModConfig
     public required int MaxHitPoints { get; set; }
     [JsonPropertyName("explosiveTimerInSec")]
     public required int ExplosiveTimerInSec { get; set; }
-    [JsonPropertyName("explosionStats")]
-    public ExplosionStats ModExplosionStats = new();
+    // Wire/file names below MUST match the client model (BackdoorBandit.Client/Models/ModConfig.cs)
+    // and the shipped config/config.json. System.Text.Json is case-sensitive here and ignores
+    // fields, so this has to be a property with exact names. Key kept as shipped: "explosionStat".
+    [JsonPropertyName("explosionStat")]
+    public ExplosionStats ModExplosionStats { get; set; } = new();
     public class ExplosionStats
     {
-        [JsonPropertyName("explosionDoesDamage")]
+        [JsonPropertyName("ExplosionDoesDamage")]
         public bool ExplosionDoesDamage { get; set; }
-        [JsonPropertyName("explosionRadius")]
+        [JsonPropertyName("ExplosionRadius")]
         public int ExplosionRadius { get; set; }
-        [JsonPropertyName("explosionDamage")]
+        [JsonPropertyName("ExplosionDamage")]
         public int ExplosionDamage { get; set; }
     }
 }

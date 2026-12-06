@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using DoorBreach.Patches;
 using BepInEx;
@@ -38,6 +39,27 @@ namespace DoorBreach
         {
             ModConfig = await LoadFromServer();
 
+            if (ModConfig == null)
+            {
+                Logger.LogError("BackdoorBandit: no server config loaded - patches NOT installed, mod inactive this session. " +
+                                "Check the SPT server log for BackdoorBanditServer errors, then restart server and game.");
+                return;
+            }
+
+            // Only an explicit JSON null reaches the client (a missing key fails server load); a null list would throw later in DoorBreachComponent.Awake
+            // (no Hitpoints added -> nothing breachable, even in plebMode).
+            ModConfig.ShotgunList = EnsureList(ModConfig.ShotgunList, "shotgunList");
+            ModConfig.GrenadeLauncherList = EnsureList(ModConfig.GrenadeLauncherList, "grenadeLauncherList");
+            ModConfig.MeleeWeaponList = EnsureList(ModConfig.MeleeWeaponList, "meleeWeaponList");
+            ModConfig.OtherWeaponList = EnsureList(ModConfig.OtherWeaponList, "otherWeaponList");
+            ModConfig.BlacklistedRooms = EnsureList(ModConfig.BlacklistedRooms, "blacklistedRooms");
+            ModConfig.WhitelistedRounds = EnsureList(ModConfig.WhitelistedRounds, "whitelistedRounds");
+            if (ModConfig.ModExplosionStats == null)
+            {
+                Logger.LogWarning("BackdoorBandit: config key 'explosionStat' missing/null - using defaults (no explosion damage).");
+                ModConfig.ModExplosionStats = new ModConfig.ExplosionStats();
+            }
+
             PlebMode = ModConfig.PlebMode;
 
             SemiPlebMode = ModConfig.SemiPlebMode;
@@ -60,6 +82,13 @@ namespace DoorBreach
 
             explosionDamage = ModConfig.ModExplosionStats.ExplosionDamage;
 
+            // Read once per game launch: config edits need SPT server AND game restart.
+            Logger.LogInfo($"BackdoorBandit: config loaded - plebMode={PlebMode}, semiPlebMode={SemiPlebMode}, " +
+                           $"breachingRoundsOpenMetalDoors={BreachingRoundsOpenMetalDoors}, openLootableContainers={OpenLootableContainers}, " +
+                           $"openCarDoors={OpenCarDoors}, minHitPoints={MinHitPoints}, maxHitPoints={MaxHitPoints}, " +
+                           $"explosiveTimerInSec={explosiveTimerInSec}, explosionDoesDamage={explosionDoesDamage}, " +
+                           $"explosionRadius={explosionRadius}, explosionDamage={explosionDamage}");
+
             new ApplyHit().Enable();
             new ActionMenuDoorPatch().Enable();
             new ActionMenuKeyCardPatch().Enable();
@@ -67,20 +96,38 @@ namespace DoorBreach
             new OnGameStartedPatch().Enable();
         }
         
-        private static async Task<ModConfig> LoadFromServer()
+        private async Task<ModConfig> LoadFromServer()
         {
             try
             {
                 string payload = await RequestHandler.GetJsonAsync("/backdoorbandit/load");
-                
-                return JsonConvert.DeserializeObject<ModConfig>(payload);
+
+                ModConfig config = JsonConvert.DeserializeObject<ModConfig>(payload);
+                if (config == null)
+                {
+                    // Server returns "null" when its config failed to load.
+                    Logger.LogError($"BackdoorBandit: server returned empty config (payload: '{payload}')");
+                    NotificationManager.DisplayWarningNotification("Failed to load Backdoor Bandit server config - check the server");
+                }
+
+                return config;
             }
             catch (Exception ex)
             {
+                Logger.LogError($"BackdoorBandit: failed to load server config from /backdoorbandit/load: {ex}");
                 NotificationManager.DisplayWarningNotification("Failed to load Backdoor Bandit server config - check the server");
-                
+
                 return null;
             }
+        }
+
+        private List<string> EnsureList(List<string> list, string key)
+        {
+            if (list != null)
+                return list;
+
+            Logger.LogWarning($"BackdoorBandit: config key '{key}' missing/null - treated as empty list.");
+            return new List<string>();
         }
     }
 }

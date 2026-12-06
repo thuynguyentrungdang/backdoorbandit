@@ -14,16 +14,22 @@ namespace DoorBreach
         internal static void CheckWeaponAndAmmo(DamageInfo damageInfo, ref bool validDamage, List<string> validWeapons, Func<AmmoTemplate, bool> isRoundValid, Func<DamageInfo, bool> isValidLockHit)
         {
             MaterialType material = damageInfo.HittedBallisticCollider.TypeOfMaterial;
-            MongoID weaponID = damageInfo.Weapon.TemplateId;
 
             //semi-pleb mode.  All regular doors are shootable any weapon except for reinforced doors
-            if (DoorBreachPlugin.SemiPlebMode && 
-                material != MaterialType.MetalThin && 
+            //(checked before touching damageInfo.Weapon: semi-pleb must not depend on weapon data)
+            if (DoorBreachPlugin.SemiPlebMode &&
+                material != MaterialType.MetalThin &&
                 material != MaterialType.MetalThick)
             {
                 validDamage = true;
                 return;
             }
+
+            //weapon-based checks below need a weapon; no weapon -> not valid (was an NRE logged as error per hit)
+            if (damageInfo.Weapon == null)
+                return;
+
+            MongoID weaponID = damageInfo.Weapon.TemplateId;
 
             //regular valid melee weapon check
             if (damageInfo.DamageType != EDamageType.Bullet && 
