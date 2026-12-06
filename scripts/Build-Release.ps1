@@ -100,7 +100,8 @@ if ($Publish) {
     $found = $false
     for ($i = 0; $i -lt 40; $i++) {
         Start-Sleep -Seconds 6
-        gh release view $tag *> $null
+        # PS 5.1 turns native stderr into a terminating error under 'Stop'; probe via cmd instead.
+        cmd /c "gh release view $tag >nul 2>&1"
         if ($LASTEXITCODE -eq 0) { $found = $true; break }
     }
     if (-not $found) { throw "Draft release $tag did not appear: check the Actions run" }
