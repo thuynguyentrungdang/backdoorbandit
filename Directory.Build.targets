@@ -1,0 +1,16 @@
+<Project>
+  <!-- Generates `<ModInfoNamespace>.ModInfo.Version` from Directory.Build.props ModVersion,
+       so plugin/metadata attributes never hard-code a version. -->
+  <Target Name="GenerateModInfo" BeforeTargets="BeforeCompile;CoreCompile" Condition="'$(ModInfoNamespace)' != ''">
+    <PropertyGroup>
+      <_ModInfoFile>$(IntermediateOutputPath)ModInfo.g.cs</_ModInfoFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_ModInfoFile)"
+                      Lines="namespace $(ModInfoNamespace) { public static class ModInfo { public const string Version = &quot;$(ModVersion)&quot;%3B } }"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <Compile Include="$(_ModInfoFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

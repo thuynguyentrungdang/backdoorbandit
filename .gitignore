@@ -362,7 +362,9 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-/BackdoorBandit.csproj
+.idea/
+*.DotSettings.user
+SHA256SUMS.txt
 dist/
 build.ps1
 **.7z

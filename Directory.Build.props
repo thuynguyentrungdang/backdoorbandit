@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <!-- Single source of truth for the release version. Bump here + CHANGELOG.md + tag vX.Y.Z. -->
+    <ModVersion>3.0.0</ModVersion>
+    <Version>$(ModVersion)</Version>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Local dev paths (override with /p:GameDir=... etc). Client + Fika projects compile against
+       the game's own assemblies, which are not redistributable, so CI cannot build them. -->
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">F:\SPT_4.1 - Dev</GameDir>
+    <SptServerDir Condition="'$(SptServerDir)' == ''">F:\SPT_4.1_Server</SptServerDir>
+    <!-- Debug deploys only on a dev box: never in CI, never for Release. -->
+    <DeployToGame Condition="'$(DeployToGame)' == '' and '$(CI)' != 'true' and '$(Configuration)' == 'Debug'">true</DeployToGame>
+  </PropertyGroup>
+</Project>
