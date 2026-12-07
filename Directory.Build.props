@@ -1,7 +1,7 @@
 <Project>
   <PropertyGroup>
     <!-- Single source of truth for the release version. Bump here + CHANGELOG.md + tag vX.Y.Z. -->
-    <ModVersion>3.0.0</ModVersion>
+    <ModVersion>3.0.1</ModVersion>
     <Version>$(ModVersion)</Version>
     <LangVersion>latest</LangVersion>
   </PropertyGroup>
